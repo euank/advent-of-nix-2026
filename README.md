@@ -1,0 +1,36 @@
+## Advent of Nix (2026)
+
+### Past years
+
+- [2025](https://github.com/euank/advent-of-nix-2025)
+- [2024](https://github.com/euank/advent-of-nix-2024)
+- [2023](https://github.com/euank/advent-of-nix-2023)
+- [2022](https://github.com/euank/advent-of-nix-2022) (incomplete)
+- [2021](https://github.com/euank/advent-of-nix-2021)
+
+### 2026
+
+I'm going to avoid using the `nixpkgs` stdlib again this time, however I'll
+freely copy code from my 2025 attempt, and may vendor in some functionality
+from the stdlib where it seems prudent to do so.
+
+**AI Usage**
+
+AI will not be used for producing, reviewing, or editing any code. AI agents will not be used.
+
+AI may be used as a glorified search engine in some cases (like "What was the Simplex algorithm again?" type queries), but all the code will be purely hand-written.
+
+#### Running solutions
+
+To run a given day (XX), use:
+
+```
+$ ulimit -s unlimited
+$ nix eval --max-call-depth 2147483648 '.#dayXX'
+```
+
+Days are padded to length two so `01`, `02`, `10`, etc.
+
+#### Notes on specific days
+
+*This space intentionally left blank*
