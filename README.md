@@ -16,17 +16,16 @@ from the stdlib where it seems prudent to do so.
 
 **AI Usage**
 
-AI will not be used for producing, reviewing, or editing any code. AI agents will not be used.
+AI will not be used for producing, reviewing, or editing any code.
 
-AI may be used as a glorified search engine in some cases (like "What was the Simplex algorithm again?" type queries), but all the code will be purely hand-written.
+AI may be used as a glorified search engine in some cases (like asking chatgpt "What was the Simplex algorithm again?" type queries), but all the code will be purely hand-written.
 
 #### Running solutions
 
 To run a given day (XX), use:
 
 ```
-$ ulimit -s unlimited
-$ nix eval --max-call-depth 2147483648 '.#dayXX'
+./run.sh XX
 ```
 
 Days are padded to length two so `01`, `02`, `10`, etc.

@@ -1,0 +1,78 @@
+rec {
+  lists = rec {
+    inherit (builtins) elemAt head tail length filter;
+
+    sublist = start: count: xs:
+      builtins.genList (i: elemAt xs (i + start)) count;
+
+    init = xs: sublist 0 ((length xs) - 1) xs;
+
+    reverse = xs:
+      if (length xs) <= 1 then xs
+      else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
+  };
+
+  attrs = rec {
+    inherit (builtins) removeAttrs attrNames attrValues mapAttrs;
+    # taken verbatim from nixpkgs, copyright nix authors etc
+    filter = pred: set: removeAttrs set (builtins.filter (name: !pred name set.${name}) (attrNames set));
+
+    mapAttrsToList = f: attrs: attrValues (mapAttrs f attrs);
+  };
+
+  strings = rec {
+    length = builtins.stringLength;
+
+    lines = input: split "\n" (trimSuffix "\n" input);
+
+    trimSuffix = suffix: str: if (last str) == suffix then trimSuffix suffix (init str) else str;
+
+    head = builtins.substring 0 1;
+    last = s: builtins.substring ((length s) - 1) 1 s;
+    tail = s: let len = builtins.stringLength s; in builtins.substring 1 (len - 1) s;
+    init = s: builtins.substring 0 ((length s) - 1) s;
+
+    chars = split "";
+
+    split = sep: str:
+      let
+        sepLen = length sep;
+        strLen = length str;
+        isSep = (builtins.substring 0 sepLen str) == sep;
+        rest = if isSep then (split sep (builtins.substring sepLen (strLen - sepLen) str)) else (split sep (builtins.substring 1 (strLen - 1) str));
+      in
+      if strLen < sepLen then [ str ]
+      else if strLen == 0 then [ ]
+      else if sepLen == 0 then [ (builtins.substring 0 1 str) ] ++ (split sep (builtins.substring 1 (strLen - 1) str))
+      else if isSep then [ "" ] ++ rest
+      else
+        let restHead = lists.head rest;
+        in [ ((head str) + restHead) ] ++ (lists.tail rest);
+
+    splitSpace = str: builtins.filter builtins.isString (builtins.split "[ \t]+" str);
+
+    hasPrefix = prefix: str:
+      if (builtins.stringLength prefix) == 0 then true
+      else if (builtins.stringLength str) == 0 then false
+      else if (head prefix) == (head str) then hasPrefix (tail prefix) (tail str)
+      else false;
+
+    removePrefix = p: s:
+      if hasPrefix p s then builtins.substring (length p) ((length p) - (length s)) s
+      else s;
+
+    removePrefix' = p: s:
+      if hasPrefix p s then removePrefix' (builtins.substring (length p) ((length p) - (length s)) s)
+      else s;
+  };
+
+  ints = {
+    parse = s: let trimmed = strings.removePrefix "0" s; in if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
+
+    max = x: y: if x > y then x else y;
+    min = x: y: if x < y then x else y;
+  };
+
+  traceVal = x: builtins.trace x x;
+  seq = s: builtins.deepSeq s s;
+}

@@ -1,0 +1,5 @@
+[formatter.nix]
+# Command to execute
+command = "nixpkgs-fmt"
+options = []
+includes = [ "*.nix" ]
