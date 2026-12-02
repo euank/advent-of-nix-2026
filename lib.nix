@@ -66,11 +66,16 @@ rec {
       else s;
   };
 
-  ints = {
+  ints = rec {
     parse = s: let trimmed = strings.removePrefix "0" s; in if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
 
     max = x: y: if x > y then x else y;
     min = x: y: if x < y then x else y;
+
+    mod = x: y:
+      if x < 0 then (mod (x + y) y)
+      else if x >= y then (mod (x - y) y)
+      else x;
   };
 
   traceVal = x: builtins.trace x x;
