@@ -1,6 +1,6 @@
 rec {
   lists = rec {
-    inherit (builtins) elemAt head tail length filter;
+    inherit (builtins) elemAt head tail length filter concatMap;
 
     sublist = start: count: xs:
       builtins.genList (i: elemAt xs (i + start)) count;
@@ -10,6 +10,10 @@ rec {
     reverse = xs:
       if (length xs) <= 1 then xs
       else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
+
+    count = pred: xs: if (length xs) == 0 then 0 else (if pred (head xs) then 1 else 0) + (count pred (tail xs));
+
+    any = pred: xs: if (length xs) == 0 then false else if (pred (head xs)) then true else (any pred (tail xs));
   };
 
   attrs = rec {
