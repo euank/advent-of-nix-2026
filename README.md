@@ -32,4 +32,8 @@ Days are padded to length two so `01`, `02`, `10`, etc.
 
 #### Notes on specific days
 
-*This space intentionally left blank*
+**day 03**
+
+We're getting to slow running solutions quicker than usual this year.
+
+It takes ~2 minutes on my machine.

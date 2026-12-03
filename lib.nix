@@ -16,6 +16,11 @@ rec {
     count = pred: xs: if (length xs) == 0 then 0 else (if pred (head xs) then 1 else 0) + (count pred (tail xs));
 
     any = pred: xs: if (length xs) == 0 then false else if (pred (head xs)) then true else (any pred (tail xs));
+
+    all = pred: xs:
+      if (length xs) == 0 then true
+      else if !(pred (head xs)) then false
+      else all pred (tail xs);
   };
 
   attrs = rec {
