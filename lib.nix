@@ -7,6 +7,8 @@ rec {
 
     init = xs: sublist 0 ((length xs) - 1) xs;
 
+    flatten = xxs: builtins.foldl' (acc: xs: acc ++ xs) [ ] xxs;
+
     reverse = xs:
       if (length xs) <= 1 then xs
       else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
@@ -22,6 +24,16 @@ rec {
     filter = pred: set: removeAttrs set (builtins.filter (name: !pred name set.${name}) (attrNames set));
 
     mapAttrsToList = f: attrs: attrValues (mapAttrs f attrs);
+
+    recursiveUpdate = lhs: rhs:
+      let
+        uniqStrings = xs: attrNames (builtins.foldl' (acc: el: acc // { "${el}" = true; }) { } xs);
+        lhsNames = builtins.attrNames lhs;
+        rhsNames = builtins.attrNames rhs;
+        names = uniqStrings (lhsNames ++ rhsNames);
+      in
+      if !((builtins.isAttrs rhs) && (builtins.isAttrs lhs)) then rhs
+      else builtins.foldl' (acc: name: if lhs ? "${name}" && rhs ? "${name}" then acc // { "${name}" = recursiveUpdate lhs."${name}" rhs."${name}"; } else if lhs ? "${name}" then acc // { "${name}" = lhs."${name}"; } else acc // { "${name}" = rhs."${name}"; }) { } names;
   };
 
   strings = rec {
@@ -81,7 +93,20 @@ rec {
       else if x >= y then (mod (x - y) y)
       else x;
   };
+  arr2 = rec {
+    inherit (builtins) length elemAt genList head;
 
-  traceVal = x: builtins.trace x x;
+    width = arr: if (length arr) == 0 then 0 else length (elemAt arr 0);
+    height = length;
+
+    get =
+      arr: x: y:
+      elemAt (elemAt arr y) x;
+
+    imap = f: arr: genList (y: genList (x: f x y (get arr x y)) (length (head arr))) (length arr);
+  };
+
+
+  traceVal = x: builtins.trace (seq x) x;
   seq = s: builtins.deepSeq s s;
 }
