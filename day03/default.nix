@@ -12,28 +12,23 @@ let
     {
       coords = coordsList;
       xs = builtins.foldl' attrs.recursiveUpdate { } (map (el: { "${toString el.x}" = { "${toString el.y}" = true; }; }) coordsList);
-      ys = builtins.foldl' attrs.recursiveUpdate { } (map (el: { "${toString el.y}" = { "${toString el.x}" = true; }; }) coordsList);
     };
-
 
   squaresWithCorner = x: y: data:
     let
-      candidateYs = lists.filter (y': y' != y) (attrs.attrNames data.xs."${toString x}");
-      candidateXs = lists.filter (x': x' != x) (attrs.attrNames data.ys."${toString y}");
-      candidates' = lists.flatten (map (x: map (y: { inherit x y; }) candidateYs) candidateXs);
-      candidates'' = builtins.sort (lhs: rhs: if lhs.x == rhs.x then builtins.lessThan lhs.y rhs.y else builtins.lessThan lhs.x rhs.x) candidates';
-      doUniq = xs: if (lists.length xs) <= 1 then xs else if (lists.head xs) == (lists.head (lists.tail xs)) then doUniq (lists.tail xs) else [ (lists.head xs) ] ++ (doUniq (lists.tail xs));
-      candidates = doUniq candidates'';
+      candidateXs = lists.filter (x': x' != x) ((map ints.parse) (builtins.attrNames data.xs));
     in
-    (builtins.foldl' (acc: xy: acc + (if data.xs ? "${xy.x}" && data.xs."${xy.x}" ? "${xy.y}" then (builtins.trace "${toString xy.x}.${toString xy.y}" 1) else 0)) 0 candidates) / 4;
-
+    # we fixed the upper left corner at (x, y), and picked a candidate x
+      # We need thus the following 4 points:
+      # (x, y), (cx, y), (x, cy), (cx, cy) where cy = y + (cx -x)
+    builtins.foldl' builtins.add 0 (map (cx: let cy = y + cx - x; in if data.xs."${toString cx}" ? "${toString y}" && data.xs."${toString cx}" ? "${toString cy}" && data.xs."${toString x}" ? "${toString cy}" then 1 else 0) candidateXs);
 
   countSquares = data:
     let
       ans = builtins.foldl' (acc: xy: acc + (squaresWithCorner xy.x xy.y data)) 0 data.coords;
     in
-    # divide by 4 since we counted each square from each corner
-    ans / 4;
+    # we double count squares due to counting both corners
+    ans / 2;
 
 in
 {
