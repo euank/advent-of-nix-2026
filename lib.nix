@@ -1,4 +1,8 @@
 rec {
+  trivial = {
+    id = x: x;
+  };
+
   lists = rec {
     inherit (builtins) elemAt head tail length filter concatMap;
 
@@ -15,12 +19,18 @@ rec {
 
     count = pred: xs: if (length xs) == 0 then 0 else (if pred (head xs) then 1 else 0) + (count pred (tail xs));
 
+    first = pred: xs: if pred (head xs) then head xs else first pred (tail xs);
+
     any = pred: xs: if (length xs) == 0 then false else if (pred (head xs)) then true else (any pred (tail xs));
 
     all = pred: xs:
       if (length xs) == 0 then true
       else if !(pred (head xs)) then false
       else all pred (tail xs);
+
+    drop = n: xs: if n <= 0 || (length xs) == 0 then xs else drop (n - 1) (tail xs);
+
+    everyN = n: xs: if (length xs) == 0 then [ ] else [ (head xs) ] ++ (everyN n (drop n xs));
   };
 
   attrs = rec {
