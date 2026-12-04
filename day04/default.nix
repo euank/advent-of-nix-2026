@@ -31,4 +31,5 @@ let
 in
 {
   part1 = builtins.foldl' (acc: el: acc + (minPrint el)) 0 (parse input);
+  part2 = minPrint (lists.flatten (parse input));
 }
