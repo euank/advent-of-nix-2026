@@ -28,9 +28,11 @@ rec {
       else if !(pred (head xs)) then false
       else all pred (tail xs);
 
-    drop = n: xs: if n <= 0 || (length xs) == 0 then xs else drop (n - 1) (tail xs);
+    drop = n: xs: let len = length xs; in if n >= len then [] else sublist n (len - n) xs;
 
     everyN = n: xs: if (length xs) == 0 then [ ] else [ (head xs) ] ++ (everyN n (drop n xs));
+
+    uniqStrings = xs: attrs.attrNames (builtins.foldl' (acc: el: acc // { "${el}" = true; }) { } xs);
   };
 
   attrs = rec {
@@ -42,10 +44,9 @@ rec {
 
     recursiveUpdate = lhs: rhs:
       let
-        uniqStrings = xs: attrNames (builtins.foldl' (acc: el: acc // { "${el}" = true; }) { } xs);
         lhsNames = builtins.attrNames lhs;
         rhsNames = builtins.attrNames rhs;
-        names = uniqStrings (lhsNames ++ rhsNames);
+        names = lists.uniqStrings (lhsNames ++ rhsNames);
       in
       if !((builtins.isAttrs rhs) && (builtins.isAttrs lhs)) then rhs
       else builtins.foldl' (acc: name: if lhs ? "${name}" && rhs ? "${name}" then acc // { "${name}" = recursiveUpdate lhs."${name}" rhs."${name}"; } else if lhs ? "${name}" then acc // { "${name}" = lhs."${name}"; } else acc // { "${name}" = rhs."${name}"; }) { } names;

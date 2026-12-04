@@ -7,9 +7,11 @@ let
   parse = data: map (strings.chars) (strings.lines input);
 
   # let's just find the min by counting up from 1, that should be fast enough
+  # actually, we can optimize by counting up from numUniqChars since that's the minimum possible repeat
   minPrint = barcode:
     let
       len = lists.length barcode;
+      minAnswer = lists.length (lists.uniqStrings (lists.filter (c: c != "?") barcode));
 
       canPrintIn = n:
         let
@@ -25,9 +27,11 @@ let
             in
             uniq cs;
         in
+        if n == len then true else
         lists.all (cs: canPrintC cs) toCheck;
     in
-    lists.first canPrintIn (builtins.genList (i: i + 1) len);
+    if minAnswer == 0 then 1 else
+    lists.first canPrintIn (builtins.genList (i: i + minAnswer) (len - minAnswer + 1));
 in
 {
   part1 = builtins.foldl' (acc: el: acc + (minPrint el)) 0 (parse input);
