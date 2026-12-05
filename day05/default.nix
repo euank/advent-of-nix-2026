@@ -85,14 +85,14 @@ let
       buttons = parse input;
 
       doStep = valsSoFar:
-      let
-        next = lists.flatmap (b: map (n: (seq doOp n b)) valsSoFar) buttons;
-        next' = builtins.sort builtins.lessThan next;
-        next'' = lists.uniqSortedComparable next';
-        next''' = lists.filter (n: n < 10000) next'';
-      in
-      if (traceVal (lists.length next''')) == (lists.length valsSoFar) then next'''
-      else doStep next''';
+        let
+          next = lists.flatmap (b: map (n: (seq (doOp n b))) valsSoFar) buttons;
+          next' = builtins.sort builtins.lessThan next;
+          next'' = lists.uniqSortedComparable next';
+          next''' = lists.filter (n: n < 10000) next'';
+        in
+        if (traceVal (lists.length next''')) == (lists.length valsSoFar) then next'''
+        else doStep next''';
     in
     builtins.foldl' builtins.add 0 (doStep [ 0 ]);
 

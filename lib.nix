@@ -41,12 +41,14 @@ rec {
 
     uniqSortedComparable = xs:
       let
-        h1 = head xs;
-        h2 = head (tail xs);
+        # abuse genericClosure to do uniqueness because it can do that lol
+        # like this is not the intention of that builtin
+        keys = builtins.genericClosure {
+          startSet = map (key: { inherit key; }) xs;
+          operator = x: [ x ];
+        };
       in
-      if (length xs) <= 1 then xs
-      else if h1 == h2 then uniqSortedComparable (tail xs)
-      else [ h1 ] ++ (uniqSortedComparable (tail xs));
+      map (el: el.key) keys;
   };
 
   attrs = rec {
