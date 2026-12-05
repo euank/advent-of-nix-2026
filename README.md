@@ -41,5 +41,4 @@ It takes ~2 minutes on my machine.
 **day 05**
 
 I asked ChatGPT for advice on making flamegraphs of heap usage for nix and
-copied some commands from it to debug memory usage, but did not use it for any
-of the coding.
+copied some commands from it to see where my memory was going.
