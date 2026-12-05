@@ -10,8 +10,13 @@ rec {
       builtins.genList (i: elemAt xs (i + start)) count;
 
     init = xs: sublist 0 ((length xs) - 1) xs;
+    last = xs: elemAt xs ((length xs) - 1);
+
+    lastN = n: xs: if n == 0 then [ ] else (lastN (n - 1) (init xs)) ++ [ (last xs) ];
 
     flatten = xxs: builtins.foldl' (acc: xs: acc ++ xs) [ ] xxs;
+
+    flatmap = op: xs: flatten (map op xs);
 
     reverse = xs:
       if (length xs) <= 1 then xs
@@ -28,11 +33,20 @@ rec {
       else if !(pred (head xs)) then false
       else all pred (tail xs);
 
-    drop = n: xs: let len = length xs; in if n >= len then [] else sublist n (len - n) xs;
+    drop = n: xs: let len = length xs; in if n >= len then [ ] else sublist n (len - n) xs;
 
     everyN = n: xs: if (length xs) == 0 then [ ] else [ (head xs) ] ++ (everyN n (drop n xs));
 
     uniqStrings = xs: attrs.attrNames (builtins.foldl' (acc: el: acc // { "${el}" = true; }) { } xs);
+
+    uniqSortedComparable = xs:
+      let
+        h1 = head xs;
+        h2 = head (tail xs);
+      in
+      if (length xs) <= 1 then xs
+      else if h1 == h2 then uniqSortedComparable (tail xs)
+      else [ h1 ] ++ (uniqSortedComparable (tail xs));
   };
 
   attrs = rec {
@@ -108,6 +122,11 @@ rec {
       if x < 0 then (mod (x + y) y)
       else if x >= y then (mod (x - y) y)
       else x;
+
+    toBits = i:
+      if i == 0 then [ ]
+      else if mod i 2 == 1 then (toBits (i / 2)) ++ [ 1 ]
+      else (toBits (i / 2)) ++ [ 0 ];
   };
   arr2 = rec {
     inherit (builtins) length elemAt genList head;
