@@ -91,7 +91,7 @@ let
           next'' = lists.uniqSortedComparable next';
           next''' = lists.filter (n: n < 10000) next'';
         in
-        if (traceVal (lists.length next''')) == (lists.length valsSoFar) then next'''
+        if (lists.length next''') == (lists.length valsSoFar) then next'''
         else doStep next''';
     in
     builtins.foldl' builtins.add 0 (doStep [ 0 ]);
