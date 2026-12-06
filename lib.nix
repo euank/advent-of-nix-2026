@@ -129,6 +129,21 @@ rec {
       if i == 0 then [ ]
       else if mod i 2 == 1 then (toBits (i / 2)) ++ [ 1 ]
       else (toBits (i / 2)) ++ [ 0 ];
+
+    abs = i: if i < 0 then i * -1 else i;
+
+    sqrt = n:
+      let
+        helper = left: right:
+          if left == right then left
+          else
+            let m = (left + right) / 2;
+            in
+            if (m * m) == n then m
+            else if (m * m) > n then helper left (m - 1)
+            else helper (m + 1) right;
+      in
+      helper 0 n;
   };
   arr2 = rec {
     inherit (builtins) length elemAt genList head;
