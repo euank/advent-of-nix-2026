@@ -84,57 +84,41 @@ let
   # "assume this corner is 0, 0", and then we just have to translate
   # I guess let's do that.
 
-  findEdges = grid: corners:
+  findCoords = grid: corners:
     let
-      cornersSet = builtins.foldl' (acc: c: acc // { "${c}" = true; }) { } corners;
       ulCorner = lists.head corners;
-      edgeLen = ints.sqrt (lists.length (builtins.attrNames grid));
-      ulCornerConns = builtins.attrNames grid."${ulCorner}";
-      topEdgeStart = lists.elemAt ulCornerConns 0;
-      leftEdgeStart = lists.elemAt ulCornerConns 1;
       # and now let's find the edge
-      findEdge = state:
-        let
-          nextNodes = builtins.attrNames grid."${state.curNode}";
-          # nix ones we've seen already
-          nextNodes' = lists.filter (n: !(state.visited ? "${n}")) nextNodes;
-        in
-        # found our path
-        if state.goals ? "${state.curNode}" then state.path ++ [ state.curNode ]
-        # this path is a deadend, we went edgelen without hitting a corner, so
-        # it's nothing
-        else if state.steps >= edgeLen then null
-        # otherwise, we still can keep searching, keep looking
-        else
-          builtins.foldl'
-            (acc: el:
-              let
-                next = seq (findEdge {
-                  curNode = el;
-                  visited = state.visited // { "${state.curNode}" = true; };
-                  path = state.path ++ [ state.curNode ];
-                  steps = state.steps + 1;
-                  goals = state.goals;
-                });
-              in
-              if acc == null then next else if next == null then acc else if (lists.length acc) < (lists.length next) then acc else next)
-            null
-            nextNodes';
+      edgeSearch = builtins.genericClosure {
+        startSet = [{
+          key = ulCorner;
+          steps = 0;
+          parent = null;
+        }];
 
-      topEdge = findEdge {
-        curNode = topEdgeStart;
-        visited = { "${ulCorner}" = true; };
-        path = [ "${ulCorner}" ];
-        steps = 1;
-        goals = cornersSet;
+        operator = node:
+          map
+            (p: {
+              key = p;
+              steps = node.steps + 1;
+              parent = node;
+            })
+            (builtins.attrNames grid."${node.key}");
       };
-      leftEdge = findEdge {
-        curNode = leftEdgeStart;
-        visited = { "${ulCorner}" = true; };
-        path = [ "${ulCorner}" ];
-        steps = 1;
-        goals = cornersSet;
-      };
+
+      parentPath = node: if node.parent == null then [ node.key ] else (parentPath node.parent) ++ [ node.key ];
+
+      # we have the path from ulCorner to every other node.
+      # now, find the shortest paths to the three other corners, the shortest two of those are our top / left edges
+      ulPathTo = node:
+        let
+          fn = lists.head (lists.filter (el: el.key == node) edgeSearch);
+        in
+        parentPath fn;
+
+      pathsToCorners = map ulPathTo [ (lists.elemAt corners 1) (lists.elemAt corners 2) (lists.elemAt corners 3) ];
+      pathsToCorners' = builtins.sort (lhs: rhs: (lists.length lhs) < (lists.length rhs)) pathsToCorners;
+      topEdge = lists.elemAt pathsToCorners' 0;
+      leftEdge = lists.elemAt pathsToCorners' 1;
 
       # okay, so we have our edges, let's ground our coordinates
       leftEdgeSet = builtins.foldl' (acc: c: acc // { "${c}" = true; }) { } leftEdge;
@@ -143,28 +127,44 @@ let
       xys = map
         (node:
           let
-            x = lists.length (findEdge {
-              curNode = node;
-              visited = { "${node}" = true; };
-              path = [ ];
-              steps = 0;
-              goals = leftEdgeSet;
-            });
-            y = lists.length (findEdge {
-              curNode = node;
-              visited = { "${node}" = true; };
-              path = [ ];
-              steps = 0;
-              goals = topEdgeSet;
-            });
-          in
-          { inherit x y; }) [ "1" "2" "3" "2026" ];
+            search = builtins.genericClosure {
+              startSet = [{
+                key = node;
+                steps = 0;
+                parent = null;
+              }];
+              operator = node:
+                map
+                  (p: {
+                    key = p;
+                    steps = node.steps + 1;
+                    parent = node;
+                  })
+                  (builtins.attrNames grid."${node.key}");
+            };
 
-      knownCoords = [
-        { x = 47; y = 30; }
-        { x = 29; y = 59; }
-        { x = 56; y = 35; }
-      ];
+            xPaths = map parentPath (lists.filter (el: leftEdgeSet ? "${el.key}") search);
+            yPaths = map parentPath (lists.filter (el: topEdgeSet ? "${el.key}") search);
+            xPaths' = builtins.sort (lhs: rhs: (lists.length lhs) < (lists.length rhs)) xPaths;
+            yPaths' = builtins.sort (lhs: rhs: (lists.length lhs) < (lists.length rhs)) yPaths;
+
+
+            x = lists.length (lists.head xPaths');
+            y = lists.length (lists.head yPaths');
+          in
+          { inherit x y; }) [ "1" "2" "3" (if grid ? "2026" then "2026" else "7") ];
+
+      knownCoords =
+        if grid ? "2026" then
+          [
+            { x = 47; y = 30; }
+            { x = 29; y = 59; }
+            { x = 56; y = 35; }
+          ] else [
+          { x = 11; y = 20; }
+          { x = 10; y = 22; }
+          { x = 12; y = 20; }
+        ];
 
       # now we need to figure out the right flips/rotates for this
       # we can bruteforce that because there's only like 8 or something, so
@@ -216,9 +216,9 @@ let
     let
       grid = fleshOutGrid (parse input);
       corners = findCorners grid;
-      edges = findEdges grid corners;
+      ans = findCoords grid corners;
     in
-    edges;
+    "${ans.x},${ans.y}";
 
 in
 {
