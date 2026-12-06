@@ -218,7 +218,7 @@ let
       corners = findCorners grid;
       ans = findCoords grid corners;
     in
-    "${ans.x},${ans.y}";
+    "${toString ans.x},${toString ans.y}";
 
 in
 {
