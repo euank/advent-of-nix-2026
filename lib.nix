@@ -159,6 +159,7 @@ rec {
   };
 
 
+  traceMsg = msg: x: builtins.trace (builtins.deepSeq x { msg = msg; val = x; }) x;
   traceVal = x: builtins.trace (seq x) x;
   seq = s: builtins.deepSeq s s;
 }
