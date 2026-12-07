@@ -18,6 +18,8 @@ rec {
 
     flatmap = op: xs: flatten (map op xs);
 
+    imap = f: xs: map (i: f i (elemAt xs i)) (builtins.genList trivial.id (lists.length xs));
+
     reverse = xs:
       if (length xs) <= 1 then xs
       else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
@@ -156,6 +158,27 @@ rec {
       elemAt (elemAt arr y) x;
 
     imap = f: arr: genList (y: genList (x: f x y (get arr x y)) (length (head arr))) (length arr);
+
+    swapRow = arr: y1: y2:
+      genList
+        (y:
+          elemAt arr (
+            if y == y1 then y2
+            else if y == y2 then y1
+            else y
+          )
+        )
+        (height arr);
+
+    updateRow = arr: y: f:
+      genList
+        (i:
+          if i == y then
+            genList (x: f x (get arr x y)) (width arr)
+          else
+            elemAt arr i
+        )
+        (height arr);
   };
 
 
