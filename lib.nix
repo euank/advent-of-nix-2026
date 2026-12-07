@@ -115,7 +115,7 @@ rec {
   };
 
   ints = rec {
-    parse = s: let trimmed = strings.removePrefix "0" s; in if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
+    parse = s: let trimmed = strings.removePrefix "+" (strings.removePrefix "0" s); in if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
 
     max = x: y: if x > y then x else y;
     min = x: y: if x < y then x else y;
