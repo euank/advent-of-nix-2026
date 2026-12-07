@@ -14,28 +14,43 @@ let
           is = builtins.match "([A-Z]+) is ([-+0-9]+),([-+0-9]+) from ([A-Z]+)" line;
         in
         if isAt != null then
+        [
           {
             op = "at";
             val = lists.elemAt isAt 0;
             x = ints.parse (lists.elemAt isAt 1);
             y = ints.parse (lists.elemAt isAt 2);
           }
+        ]
         else if isBetween != null then
+        [
           {
             op = "between";
             val = lists.elemAt isBetween 0;
             l = lists.elemAt isBetween 1;
             r = lists.elemAt isBetween 2;
           }
+        ]
         else
-          {
+        let fwd = {
             op = "is";
             val = lists.elemAt is 0;
             x = ints.parse (lists.elemAt is 1);
             y = ints.parse (lists.elemAt is 2);
             from = lists.elemAt is 3;
           };
-      parsed = map parseLine lines;
+        in
+        [
+          fwd
+          {
+            op = "is";
+            val = fwd.from;
+            x = fwd.x * -1;
+            y = fwd.y * -1;
+            from = fwd.val;
+          }
+        ];
+      parsed = lists.flatten (map parseLine lines);
     in
     builtins.foldl' (acc: el: if acc ? "${toString el.val}" then acc // { "${toString el.val}" = acc."${toString el.val}" ++ [ el ]; } else acc // { "${toString el.val}" = [ el ]; }) { } parsed;
 
@@ -48,6 +63,13 @@ let
   solveFor = val: state:
     let
       ops = state.ops."${val}";
+      op = lists.head ops;
+      state' = {
+        memo = state.memo;
+        # trim off the op we're on so we never loop on it
+        ops = state.ops // { "${val}" = lists.tail ops; };
+      };
+
       resolveOp = state: op:
         if op.op == "at" then { ans = { x = op.x; y = op.y; }; inherit state; }
         else if op.op == "is" then
@@ -69,10 +91,9 @@ let
           }
         else throw "bad op";
     in
-    if state.memo ? "${val}" then { ans = state.memo."${val}"; inherit state; }
-    else
-      (builtins.foldl' (acc: op: if acc ? "ans" then acc else resolveOp acc op) state ops);
-
+    if state.memo ? "${val}" then { ans = state.memo."${val}"; state = state'; }
+    else if (lists.length ops) == 0 then throw "Could not do it: ${val}"
+    else resolveOp state' (traceVal op);
 
   part1Answer =
     let
@@ -83,8 +104,20 @@ let
       ops = parsed;
     }).ans;
 
+
+  # part 2
+
+  part2Answer =
+    let
+      parsed = parse input;
+    in
+    (solveFor "X" {
+      memo = { };
+      ops = parsed;
+    }).ans;
+
 in
 {
   part1 = let a = part1Answer; in "${toString a.x},${toString a.y}";
-  # part2 = part2Answer input;
+  part2 = let a = part2Answer; in "${toString a.x},${toString a.y}";
 }
