@@ -134,18 +134,13 @@ rec {
 
     abs = i: if i < 0 then i * -1 else i;
 
-    sqrt = n:
+    sqrt = x:
       let
-        helper = left: right:
-          if left == right then left
-          else
-            let m = (left + right) / 2;
-            in
-            if (m * m) == n then m
-            else if (m * m) > n then helper left (m - 1)
-            else helper (m + 1) right;
+        epsilon = 0.00005;
+        helper = v:
+          let value = (v + 1.0 * x / v) / 2; in if (ints.abs (value - v)) < epsilon then value else helper value;
       in
-      helper 0 n;
+      helper (x * 1.0);
   };
   arr2 = rec {
     inherit (builtins) length elemAt genList head;
@@ -184,7 +179,7 @@ rec {
   };
 
 
-  traceMsg = msg: x: builtins.trace (builtins.deepSeq x { msg = msg; val = x; }) x;
+  traceMsg = msg: x: builtins.trace (seq msg) x;
   traceVal = x: builtins.trace (seq x) x;
   seq = s: builtins.deepSeq s s;
 }
