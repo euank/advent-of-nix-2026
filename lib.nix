@@ -152,6 +152,35 @@ rec {
       arr: x: y:
       elemAt (elemAt arr y) x;
 
+    set =
+      arr: x: y: val:
+      imap
+        (
+          x': y': el:
+          if x == x' && y == y' then val else el
+        )
+        arr;
+
+    getDef =
+      arr: x: y: def:
+      if x < 0 || y < 0 then
+        def
+      else if x >= (width arr) || y >= (height arr) then
+        def
+      else
+        elemAt (elemAt arr y) x;
+
+    eq = cmp: lhs: rhs:
+      if (width lhs) != (width rhs) then false
+      else if (height lhs) != (height rhs) then false
+      else
+        let
+          lf = lists.flatten lhs;
+          rf = lists.flatten rhs;
+          c = lists.imap (i: el: cmp (builtins.elemAt rf i) el) lf;
+        in
+        lists.all trivial.id c;
+
     getColumn = arr: x: builtins.genList (y: get arr x y) (height arr);
 
     imap = f: arr: genList (y: genList (x: f x y (get arr x y)) (length (head arr))) (length arr);
