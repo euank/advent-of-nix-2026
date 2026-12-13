@@ -42,3 +42,8 @@ It takes ~2 minutes on my machine.
 
 I asked ChatGPT for advice on making flamegraphs of heap usage for nix and
 copied some commands from it to see where my memory was going.
+
+**day 10**
+
+This one takes ~10 minutes to run and ~42GiB of memory.
+This isn't unusual for any problem that uses a heap, heaps in nix are not fast.
