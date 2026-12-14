@@ -15,7 +15,7 @@ let
 
       lastN = n: xs: if n == 0 then [ ] else (lastN (n - 1) (init xs)) ++ [ (last xs) ];
 
-      flatten = xxs: builtins.foldl' (acc: xs: acc ++ xs) [ ] xxs;
+      flatten = builtins.concatLists;
 
       flatmap = op: xs: flatten (map op xs);
 
@@ -25,16 +25,13 @@ let
         if (length xs) <= 1 then xs
         else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
 
-      count = pred: xs: if (length xs) == 0 then 0 else (if pred (head xs) then 1 else 0) + (count pred (tail xs));
+      count = pred: xs: builtins.foldl' (c: x: c + (if pred x then 1 else 0)) 0 xs;
 
       first = pred: xs: if pred (head xs) then head xs else first pred (tail xs);
 
       any = pred: xs: if (length xs) == 0 then false else if (pred (head xs)) then true else (any pred (tail xs));
 
-      all = pred: xs:
-        if (length xs) == 0 then true
-        else if !(pred (head xs)) then false
-        else all pred (tail xs);
+      all = builtins.all;
 
       drop = n: xs: let len = length xs; in if n >= len then [ ] else sublist n (len - n) xs;
 
@@ -159,12 +156,12 @@ let
 
       set =
         arr: x: y: val:
-        imap
-          (
-            x': y': el:
-            if x == x' && y == y' then val else el
-          )
-          arr;
+        let
+          row = lists.elemAt arr y;
+        in
+        (lists.sublist 0 y arr) ++
+        [ ((lists.sublist 0 x row) ++ [ val ] ++ (lists.sublist (x + 1) ((lists.length row) - x - 1) row)) ] ++
+        (lists.sublist (y + 1) ((lists.length arr) - y - 1) arr);
 
       getDef =
         arr: x: y: def:
