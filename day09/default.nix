@@ -187,104 +187,10 @@ let
     in
     if path == null then null else pathLen < maxLen;
 
-  l = { x = -1; y = 0; };
-  r = { x = 1; y = 0; };
-  u = { x = 0; y = -1; };
-  d = { x = 0; y = 1; };
-
-  dirs = [ l r u d ];
-
-  # one impossible configuration is:
-  # F--7
-  # |..|
-  # L--J
-  # This is impossible because there are 0 entrances/exits to the "lake" of '.'
-  # chars, so the path can never enter.
-  # Another impossible one is:
-  #
-  # F7L7
-  # |..|
-  # L--J
-  # This is impossible because the 7 allows a line to enter, but it can never leave, i.e. the parity is odd.
-  # We can flood fill all lakes and find the "parity" of enter/exits, and if
-  # any are 0 or odd, we can reject it as impossible.
-  hasImpossibleLake = board:
-    let
-      floodLake = x: y:
-        let
-          helper = x: y: set:
-            let
-              set' = set // { "${toString x}.${toString y}" = { inherit x y; }; };
-            in
-            if set ? "${toString x}.${toString y}" then set
-            else
-              builtins.foldl' (set: dir: let d = arr2.getDef board (x + dir.x) (y + dir.y) "#"; in if d == "." then helper (x + dir.x) (y + dir.y) set else set) set' dirs;
-        in
-        helper x y { };
-
-      countIngresses = set:
-        let
-          countPoint = x: y:
-            let
-              l = arr2.getDef board (x - 1) y "#";
-              r = arr2.getDef board (x + 1) y "#";
-              u = arr2.getDef board x (y - 1) "#";
-              d = arr2.getDef board x (y + 1) "#";
-              c = {
-                l = connects."${l}";
-                r = connects."${r}";
-                u = connects."${u}";
-                d = connects."${d}";
-              };
-            in
-            (if l != "." && c.l.r then 1 else 0) + (if u != "." && c.u.d then 1 else 0) + (if r != "." && c.r.l then 1 else 0) + (if d != "." && c.d.u then 1 else 0);
-        in
-        builtins.foldl' (acc: el: acc + (countPoint el.x el.y)) 0 (builtins.attrValues set);
-
-      doLake = x: y:
-        let
-          flooded = floodLake x y;
-        in
-        {
-          ins = countIngresses flooded;
-          seen = flooded;
-        };
-
-      helper = x: y: seen:
-        let
-          el = arr2.get board x y;
-          isAtRightEdge = x == ((arr2.width board) - 1);
-        in
-        # explored everything
-        if x == 0 && y == (arr2.height board) then false
-        # not a lake, or already filled lake
-        else if el != "." || seen ? "${toString x}.${toString y}" then helper (if isAtRightEdge then 0 else (x + 1)) (if isAtRightEdge then y + 1 else y) seen
-        else
-          # we're in a lake, flood it
-        let
-          res = doLake x y;
-        in
-        if res.ins == 0 || (ints.mod res.ins 2) == 1 then true
-        else helper x y (seen // res.seen);
-    in
-    helper 0 0 { };
-
   isBoardImpossible = x: y: board:
     if board == null then true
     else if let hcl = hasClosedLoop x y board; in hcl != null && hcl then true
-    # else if hasImpossibleLake board then true
     else false;
-
-  parities = {
-    "." = 0;
-    "#" = 0;
-    "|" = 0;
-    "-" = 0;
-    "L" = 1;
-    "F" = 1;
-    "7" = 1;
-    "J" = 1;
-  };
 
   fillTrace2 = maxDepth: depth: x: y: arr:
     let
@@ -306,27 +212,12 @@ let
         d = d == ".";
       };
 
-      col = arr2.getColumn arr x;
-      row = builtins.elemAt arr y;
-
       options = (if (c.r.l && c.l.r) then [ "-" ] else [ ]) ++
         (if (c.u.d && c.d.u) then [ "|" ] else [ ]) ++
         (if (c.r.l && c.d.u) then [ "F" ] else [ ]) ++
         (if (c.l.r && c.d.u) then [ "7" ] else [ ]) ++
         (if (c.u.d && c.r.l) then [ "L" ] else [ ]) ++
         (if (c.u.d && c.l.r) then [ "J" ] else [ ]);
-
-      # parity = rowOrCol:
-      #   let
-      #     dc = lists.count (el: el == ".") rowOrCol;
-      #   in
-      #   if dc != 1 then null
-      #   else ints.mod (builtins.foldl' (p: el: p + parities."${el}") 0 rowOrCol) 2;
-
-      # rowParity = parity row;
-      # colParity = parity col;
-
-      # options' = builtins.foldl' (opts: par: if par != null then (lists.filter (opt: parities."${opt}" == par) opts) else opts) options [ rowParity colParity ];
     in
     if el != "." then arr
     # reject impossible configurations
@@ -352,10 +243,6 @@ let
       else if c.l.r && c.d.u && !c.u.d && !c.r.l then arr2.set arr x y "7"
       else if c.u.d && c.r.l && !c.d.u && !c.l.r then arr2.set arr x y "L"
       else if c.u.d && c.l.r && !c.d.u && !c.r.l then arr2.set arr x y "J"
-      # third, check based on parity of columns/rows
-      # else if (lists.length options') == 1 then arr2.set arr x y (lists.head options')
-      # else if (lists.length options') == 0 then null # impossible configuration
-      # otherwise, let's just try any of the possible options and see if it causes loops?
       else
         let
           # we only check up to 2 options right now, so only bother with the first n
@@ -375,7 +262,7 @@ let
             options;
         in
         if depth == maxDepth then arr
-        # trialing this optimization: don't brute-force too hard, just when there's only 2 options left
+        # don't brute-force too hard, just when there's only 2 options left
         else if (lists.length workingOptions) == 1 then arr2.set arr x y (lists.head workingOptions)
         # impossible, nothing can fit here, reject this board
         else if (lists.length workingOptions) == 0 then null
@@ -411,6 +298,5 @@ let
 
 in
 {
-  inherit hasImpossibleLake;
   inherit part1 part2;
 }
