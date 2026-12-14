@@ -141,11 +141,12 @@ let
   part1Answer =
     let
       parsed = parse input;
+      ans = (solveFor "SHOVEL" {
+        memo = { };
+        ops = parsed.attr;
+      }).ans;
     in
-    (solveFor "SHOVEL" {
-      memo = { };
-      ops = parsed.attr;
-    }).ans;
+    "${toString ans.x},${toString ans.y}";
 
 
   # part 2
