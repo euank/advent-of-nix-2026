@@ -13,6 +13,8 @@ let
       init = xs: sublist 0 ((length xs) - 1) xs;
       last = xs: elemAt xs ((length xs) - 1);
 
+      product = xs: ys: if (lists.length xs) == 0 then [ ] else (map (y: [ (head xs) y ]) ys) ++ (product (tail xs) ys);
+
       lastN = n: xs: if n == 0 then [ ] else (lastN (n - 1) (init xs)) ++ [ (last xs) ];
 
       flatten = builtins.concatLists;
@@ -128,6 +130,15 @@ let
         if x < 0 then (mod (x + y) y)
         else if x >= y then (mod (x - y) y)
         else x;
+
+      pow =
+        x: n:
+        if n == 0 then
+          1
+        else if (mod n 2) == 0 then
+          pow (x * x) (n / 2)
+        else
+          x * (pow (x * x) ((n - 1) / 2));
 
       toBits = i:
         if i == 0 then [ ]
