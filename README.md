@@ -43,6 +43,17 @@ It takes ~2 minutes on my machine.
 I asked ChatGPT for advice on making flamegraphs of heap usage for nix and
 copied some commands from it to see where my memory was going.
 
+**day 09**
+
+This was the hardest day for me by far (part 2 at least).
+
+I trialed a lot of different optimizations and tricks, and even so, it still
+took ages.
+
+I ended up with something that runs in 2.5 hours on my machine, taking 20GiB of memory.
+
+If you do choose to run this one, well, have fun.
+
 **day 10**
 
 This one takes ~10 minutes to run and ~42GiB of memory.
