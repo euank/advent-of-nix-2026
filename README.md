@@ -33,12 +33,12 @@ nix is a _bad_ language for math and data-structures. Here's the runtimes I ende
 | 03  | 604 MB  | 44s   |
 | 04  | 4806 MB | 31s   |
 | 05  | 494 MB  | 6.5s  |
-| 06  | 11.5 GB | 47.5s |
+| 06  | 11500 MB | 47.5s |
 | 07  | 970 MB  | 3.7s  |
 | 08  | 62 MB   | 0.04s |
-| 09  | 1.7 GB  | 2h24m |
-| 10  | 3.9 GB  | 7m55s |
-| 11  | 1.2 GB  | 17s   |
+| 09  | 1700 MB  | 2h24m |
+| 10  | 3900 MB  | 7m55s |
+| 11  | 1200 MB  | 17s   |
 | 12  | 955 MB  | 1m44s |
 
 
