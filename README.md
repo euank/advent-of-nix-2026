@@ -4,21 +4,43 @@
 
 - [2025](https://github.com/euank/advent-of-nix-2025)
 - [2024](https://github.com/euank/advent-of-nix-2024)
-- [2023](https://github.com/euank/advent-of-nix-2023)
+- [2023](https://github.com/euank/advent-of-nix-2023) (incomplete)
 - [2022](https://github.com/euank/advent-of-nix-2022) (incomplete)
 - [2021](https://github.com/euank/advent-of-nix-2021)
 
 ### 2026
 
-I'm going to avoid using the `nixpkgs` stdlib again this time, however I'll
-freely copy code from my 2025 attempt, and may vendor in some functionality
-from the stdlib where it seems prudent to do so.
+*Note: this year is now completed*
+
+I avoided using the `nixpkgs` stdlib again this time, however I
+did copy code from my previous attempts (such as a heap implementation), and
+vendored in a few trivial-ish functions from the nixpkgs lib.
 
 **AI Usage**
 
-AI will not be used for producing, reviewing, or editing any code.
+AI was not be used for producing, reviewing, or editing any code.
 
-AI may be used as a glorified search engine in some cases (like asking chatgpt "What was the Simplex algorithm again?" type queries), but all the code will be purely hand-written.
+AI was used as a glorified search engine a couple times, and to ask for "give me the correct command to cpu profile a nix program and get a flamegraph".
+
+### Solution runtime
+
+nix is a _bad_ language for math and data-structures. Here's the runtimes I ended up with (on a Ryzen 7 7700X).
+
+| Day | Mem (MB)| Time  |
+|-----|--------:|------:|
+| 01  | 299 MB  | 1s    |
+| 02  | 91 MB   | 1s    |
+| 03  | 604 MB  | 44s   |
+| 04  | 4806 MB | 31s   |
+| 05  | 494 MB  | 6.5s  |
+| 06  | 11.5 GB | 47.5s |
+| 07  | 970 MB  | 3.7s  |
+| 08  | 62 MB   | 0.04s |
+| 09  | 1.7 GB  | 2h24m |
+| 10  | 3.9 GB  | 7m55s |
+| 11  | 1.2 GB  | 17s   |
+| 12  | 955 MB  | 1m44s |
+
 
 #### Running solutions
 
