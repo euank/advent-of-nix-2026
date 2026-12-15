@@ -20,4 +20,4 @@ if ! [[ -f  "./inputs/day$1" ]]; then
 fi
 
 # impure for access to ./inputs
-nix eval --impure --max-call-depth 2147483648 ".#day$1"
+nix eval --extra-experimental-features "flakes nix-command pipe-operators" --impure --max-call-depth 2147483648 ".#day$1"
