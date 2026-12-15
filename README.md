@@ -72,7 +72,7 @@ This was the hardest day for me by far (part 2 at least).
 I trialed a lot of different optimizations and tricks, and even so, it still
 took ages.
 
-I ended up with something that runs in 2.5 hours on my machine, taking 20GiB of memory.
+I ended up with something that runs in 2.5 hours on my machine, taking 20GiB of memory (originally, I improved the memory some later).
 
 If you do choose to run this one, well, have fun.
 
