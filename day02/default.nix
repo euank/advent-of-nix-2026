@@ -14,9 +14,12 @@ let
 
   cs = strings.chars input;
 
-  count = cur: rem:
-    if (lists.length rem) == 0 then 0
-    else if rem == [ "\n" ] then 0
+  count =
+    cur: rem:
+    if (lists.length rem) == 0 then
+      0
+    else if rem == [ "\n" ] then
+      0
     else
       let
         goal = lists.head rem;
@@ -35,16 +38,23 @@ let
 
   charsInInput = lists.filter (e: lists.any (el: el == e) cs) (builtins.attrNames idxs);
 
-  bestOrder = cur: charsLeft:
-    if (lists.length charsLeft) == 0 then [ ]
+  bestOrder =
+    cur: charsLeft:
+    if (lists.length charsLeft) == 0 then
+      [ ]
     else
       let
-        nextDists = map (n: { char = n; dist = count idxs."${cur}" [ n ]; }) charsLeft;
+        nextDists = map (n: {
+          char = n;
+          dist = count idxs."${cur}" [ n ];
+        }) charsLeft;
         bestNext = (lists.head (builtins.sort (x: y: y.dist < x.dist) nextDists)).char;
       in
       [ bestNext ] ++ (bestOrder bestNext (lists.filter (c: c != bestNext) charsLeft));
 
-  sorted = lists.concatMap (x: builtins.genList (_: x) (lists.count (el: el == x) cs)) (bestOrder "r" charsInInput);
+  sorted = lists.concatMap (x: builtins.genList (_: x) (lists.count (el: el == x) cs)) (
+    bestOrder "r" charsInInput
+  );
 in
 {
   part1 = count 0 cs;

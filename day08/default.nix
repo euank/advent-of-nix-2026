@@ -4,7 +4,8 @@ with lib;
 let
   input = builtins.readFile "${builtins.getEnv "PWD"}/inputs/day08";
 
-  parse = data:
+  parse =
+    data:
     let
       lines = strings.lines data;
       seed = strings.chars (lists.last (strings.split " " (lists.elemAt lines 0)));
@@ -16,11 +17,15 @@ let
     };
 
   # let's bruteforce part1 so that I can see part2
-  expandString = i: s: n:
-    if (lists.length s) > n then s
+  expandString =
+    i: s: n:
+    if (lists.length s) > n then
+      s
     else
-      let newS = s ++ (lists.reverse (lists.sublist i (i + 1) s));
-      in expandString (i + 1) newS n;
+      let
+        newS = s ++ (lists.reverse (lists.sublist i (i + 1) s));
+      in
+      expandString (i + 1) newS n;
 
   part1 =
     let
@@ -41,23 +46,31 @@ let
   # I guess this is an arithmatic progression, so we can use that to calculate it.
   # More below
 
-  generateStepRanges = p: upTo:
-    if upTo == 0 then [
-      { from = 0; to = lists.length p.seed; }
-    ]
-    else (generateStepRanges p (upTo - 1)) ++ [
-      {
-        from = (lists.length p.seed) + (upTo * (upTo + 1)) / 2;
-        to = (lists.length p.seed) + ((upTo + 1) * (upTo + 2)) / 2 - 1;
-      }
-    ];
+  generateStepRanges =
+    p: upTo:
+    if upTo == 0 then
+      [
+        {
+          from = 0;
+          to = lists.length p.seed;
+        }
+      ]
+    else
+      (generateStepRanges p (upTo - 1))
+      ++ [
+        {
+          from = (lists.length p.seed) + (upTo * (upTo + 1)) / 2;
+          to = (lists.length p.seed) + ((upTo + 1) * (upTo + 2)) / 2 - 1;
+        }
+      ];
 
-
-  calcN = p: n:
+  calcN =
+    p: n:
     let
       startOff = lists.length p.seed;
     in
-    if n < startOff then lists.elemAt p.seed n
+    if n < startOff then
+      lists.elemAt p.seed n
     else
       let
         # let's consider a simple case, we have the following based on XY seed
@@ -81,7 +94,9 @@ let
     let
       p = parse input;
     in
-    builtins.foldl' (acc: i: "${acc}${calcN p (100000000000000 + p.start + i - 1)}") "" (builtins.genList trivial.id p.len);
+    builtins.foldl' (acc: i: "${acc}${calcN p (100000000000000 + p.start + i - 1)}") "" (
+      builtins.genList trivial.id p.len
+    );
 in
 {
   inherit part1 part2;

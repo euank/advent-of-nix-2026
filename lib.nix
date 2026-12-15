@@ -5,15 +5,32 @@ let
     };
 
     lists = rec {
-      inherit (builtins) elemAt head tail length filter concatMap;
+      inherit (builtins)
+        elemAt
+        head
+        tail
+        length
+        filter
+        concatMap
+        ;
 
-      sublist = start: count: xs:
+      sublist =
+        start: count: xs:
         builtins.genList (i: elemAt xs (i + start)) count;
 
       init = xs: sublist 0 ((length xs) - 1) xs;
       last = xs: elemAt xs ((length xs) - 1);
 
-      product = xs: ys: if (lists.length xs) == 0 then [ ] else (map (y: [ (head xs) y ]) ys) ++ (product (tail xs) ys);
+      product =
+        xs: ys:
+        if (lists.length xs) == 0 then
+          [ ]
+        else
+          (map (y: [
+            (head xs)
+            y
+          ]) ys)
+          ++ (product (tail xs) ys);
 
       lastN = n: xs: if n == 0 then [ ] else (lastN (n - 1) (init xs)) ++ [ (last xs) ];
 
@@ -23,25 +40,41 @@ let
 
       imap = f: xs: map (i: f i (elemAt xs i)) (builtins.genList trivial.id (lists.length xs));
 
-      reverse = xs:
-        if (length xs) <= 1 then xs
-        else [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
+      reverse =
+        xs:
+        if (length xs) <= 1 then
+          xs
+        else
+          [ (elemAt xs ((length xs) - 1)) ] ++ (reverse (tail (init xs))) ++ [ (elemAt xs 0) ];
 
       count = pred: xs: builtins.foldl' (c: x: c + (if pred x then 1 else 0)) 0 xs;
 
       first = pred: xs: if pred (head xs) then head xs else first pred (tail xs);
 
-      any = pred: xs: if (length xs) == 0 then false else if (pred (head xs)) then true else (any pred (tail xs));
+      any =
+        pred: xs:
+        if (length xs) == 0 then
+          false
+        else if (pred (head xs)) then
+          true
+        else
+          (any pred (tail xs));
 
       all = builtins.all;
 
-      drop = n: xs: let len = length xs; in if n >= len then [ ] else sublist n (len - n) xs;
+      drop =
+        n: xs:
+        let
+          len = length xs;
+        in
+        if n >= len then [ ] else sublist n (len - n) xs;
 
       everyN = n: xs: if (length xs) == 0 then [ ] else [ (head xs) ] ++ (everyN n (drop n xs));
 
       uniqStrings = xs: attrs.attrNames (builtins.foldl' (acc: el: acc // { "${el}" = true; }) { } xs);
 
-      uniqSortedComparable = xs:
+      uniqSortedComparable =
+        xs:
         let
           # abuse genericClosure to do uniqueness because it can do that lol
           # like this is not the intention of that builtin
@@ -54,20 +87,37 @@ let
     };
 
     attrs = rec {
-      inherit (builtins) removeAttrs attrNames attrValues mapAttrs;
+      inherit (builtins)
+        removeAttrs
+        attrNames
+        attrValues
+        mapAttrs
+        ;
       # taken verbatim from nixpkgs, copyright nix authors etc
-      filter = pred: set: removeAttrs set (builtins.filter (name: !pred name set.${name}) (attrNames set));
+      filter =
+        pred: set: removeAttrs set (builtins.filter (name: !pred name set.${name}) (attrNames set));
 
       mapAttrsToList = f: attrs: attrValues (mapAttrs f attrs);
 
-      recursiveUpdate = lhs: rhs:
+      recursiveUpdate =
+        lhs: rhs:
         let
           lhsNames = builtins.attrNames lhs;
           rhsNames = builtins.attrNames rhs;
           names = lists.uniqStrings (lhsNames ++ rhsNames);
         in
-        if !((builtins.isAttrs rhs) && (builtins.isAttrs lhs)) then rhs
-        else builtins.foldl' (acc: name: if lhs ? "${name}" && rhs ? "${name}" then acc // { "${name}" = recursiveUpdate lhs."${name}" rhs."${name}"; } else if lhs ? "${name}" then acc // { "${name}" = lhs."${name}"; } else acc // { "${name}" = rhs."${name}"; }) { } names;
+        if !((builtins.isAttrs rhs) && (builtins.isAttrs lhs)) then
+          rhs
+        else
+          builtins.foldl' (
+            acc: name:
+            if lhs ? "${name}" && rhs ? "${name}" then
+              acc // { "${name}" = recursiveUpdate lhs."${name}" rhs."${name}"; }
+            else if lhs ? "${name}" then
+              acc // { "${name}" = lhs."${name}"; }
+            else
+              acc // { "${name}" = rhs."${name}"; }
+          ) { } names;
     };
 
     strings = rec {
@@ -79,57 +129,92 @@ let
 
       head = builtins.substring 0 1;
       last = s: builtins.substring ((length s) - 1) 1 s;
-      tail = s: let len = builtins.stringLength s; in builtins.substring 1 (len - 1) s;
+      tail =
+        s:
+        let
+          len = builtins.stringLength s;
+        in
+        builtins.substring 1 (len - 1) s;
       init = s: builtins.substring 0 ((length s) - 1) s;
 
       chars = split "";
 
-      join = sep: strs:
-        if (lists.length strs) == 0 then ""
-        else builtins.foldl' (acc: el: "${acc}${sep}${el}") (lists.head strs) (lists.tail strs);
+      join =
+        sep: strs:
+        if (lists.length strs) == 0 then
+          ""
+        else
+          builtins.foldl' (acc: el: "${acc}${sep}${el}") (lists.head strs) (lists.tail strs);
 
-      split = sep: str:
+      split =
+        sep: str:
         let
           sepLen = length sep;
           strLen = length str;
           isSep = (builtins.substring 0 sepLen str) == sep;
-          rest = if isSep then (split sep (builtins.substring sepLen (strLen - sepLen) str)) else (split sep (builtins.substring 1 (strLen - 1) str));
+          rest =
+            if isSep then
+              (split sep (builtins.substring sepLen (strLen - sepLen) str))
+            else
+              (split sep (builtins.substring 1 (strLen - 1) str));
         in
-        if strLen < sepLen then [ str ]
-        else if strLen == 0 then [ ]
-        else if sepLen == 0 then [ (builtins.substring 0 1 str) ] ++ (split sep (builtins.substring 1 (strLen - 1) str))
-        else if isSep then [ "" ] ++ rest
+        if strLen < sepLen then
+          [ str ]
+        else if strLen == 0 then
+          [ ]
+        else if sepLen == 0 then
+          [ (builtins.substring 0 1 str) ] ++ (split sep (builtins.substring 1 (strLen - 1) str))
+        else if isSep then
+          [ "" ] ++ rest
         else
-          let restHead = lists.head rest;
-          in [ ((head str) + restHead) ] ++ (lists.tail rest);
+          let
+            restHead = lists.head rest;
+          in
+          [ ((head str) + restHead) ] ++ (lists.tail rest);
 
       splitSpace = str: builtins.filter builtins.isString (builtins.split "[ \t]+" str);
 
-      hasPrefix = prefix: str:
-        if (builtins.stringLength prefix) == 0 then true
-        else if (builtins.stringLength str) == 0 then false
-        else if (head prefix) == (head str) then hasPrefix (tail prefix) (tail str)
-        else false;
+      hasPrefix =
+        prefix: str:
+        if (builtins.stringLength prefix) == 0 then
+          true
+        else if (builtins.stringLength str) == 0 then
+          false
+        else if (head prefix) == (head str) then
+          hasPrefix (tail prefix) (tail str)
+        else
+          false;
 
-      removePrefix = p: s:
-        if hasPrefix p s then builtins.substring (length p) ((length p) - (length s)) s
-        else s;
+      removePrefix =
+        p: s: if hasPrefix p s then builtins.substring (length p) ((length p) - (length s)) s else s;
 
-      removePrefix' = p: s:
-        if hasPrefix p s then removePrefix' (builtins.substring (length p) ((length p) - (length s)) s)
-        else s;
+      removePrefix' =
+        p: s:
+        if hasPrefix p s then
+          removePrefix' (builtins.substring (length p) ((length p) - (length s)) s)
+        else
+          s;
     };
 
     ints = rec {
-      parse = s: let trimmed = strings.removePrefix "+" (strings.removePrefix "0" s); in if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
+      parse =
+        s:
+        let
+          trimmed = strings.removePrefix "+" (strings.removePrefix "0" s);
+        in
+        if trimmed == "" && s != "" then 0 else builtins.fromJSON trimmed;
 
       max = x: y: if x > y then x else y;
       min = x: y: if x < y then x else y;
 
-      mod = x: y:
-        if x < 0 then (mod (x + y) y)
-        else if x >= y then (mod (x - y) y)
-        else x;
+      mod =
+        x: y:
+        if x < 0 then
+          (mod (x + y) y)
+        else if x >= y then
+          (mod (x - y) y)
+        else
+          x;
 
       pow =
         x: n:
@@ -140,23 +225,37 @@ let
         else
           x * (pow (x * x) ((n - 1) / 2));
 
-      toBits = i:
-        if i == 0 then [ ]
-        else if mod i 2 == 1 then (toBits (i / 2)) ++ [ 1 ]
-        else (toBits (i / 2)) ++ [ 0 ];
+      toBits =
+        i:
+        if i == 0 then
+          [ ]
+        else if mod i 2 == 1 then
+          (toBits (i / 2)) ++ [ 1 ]
+        else
+          (toBits (i / 2)) ++ [ 0 ];
 
       abs = i: if i < 0 then i * -1 else i;
 
-      sqrt = x:
+      sqrt =
+        x:
         let
           epsilon = 0.00005;
-          helper = v:
-            let value = (v + 1.0 * x / v) / 2; in if (ints.abs (value - v)) < epsilon then value else helper value;
+          helper =
+            v:
+            let
+              value = (v + 1.0 * x / v) / 2;
+            in
+            if (ints.abs (value - v)) < epsilon then value else helper value;
         in
         helper (x * 1.0);
     };
     arr2 = rec {
-      inherit (builtins) length elemAt genList head;
+      inherit (builtins)
+        length
+        elemAt
+        genList
+        head
+        ;
 
       width = arr: if (length arr) == 0 then 0 else length (elemAt arr 0);
       height = length;
@@ -170,9 +269,11 @@ let
         let
           row = lists.elemAt arr y;
         in
-        (lists.sublist 0 y arr) ++
-        [ ((lists.sublist 0 x row) ++ [ val ] ++ (lists.sublist (x + 1) ((lists.length row) - x - 1) row)) ] ++
-        (lists.sublist (y + 1) ((lists.length arr) - y - 1) arr);
+        (lists.sublist 0 y arr)
+        ++ [
+          ((lists.sublist 0 x row) ++ [ val ] ++ (lists.sublist (x + 1) ((lists.length row) - x - 1) row))
+        ]
+        ++ (lists.sublist (y + 1) ((lists.length arr) - y - 1) arr);
 
       getDef =
         arr: x: y: def:
@@ -183,9 +284,12 @@ let
         else
           elemAt (elemAt arr y) x;
 
-      eq = cmp: lhs: rhs:
-        if (width lhs) != (width rhs) then false
-        else if (height lhs) != (height rhs) then false
+      eq =
+        cmp: lhs: rhs:
+        if (width lhs) != (width rhs) then
+          false
+        else if (height lhs) != (height rhs) then
+          false
         else
           let
             lf = lists.flatten lhs;
@@ -198,28 +302,26 @@ let
 
       imap = f: arr: genList (y: genList (x: f x y (get arr x y)) (length (head arr))) (length arr);
 
-      swapRow = arr: y1: y2:
-        genList
-          (y:
-            elemAt arr (
-              if y == y1 then y2
-              else if y == y2 then y1
-              else y
-            )
-          )
-          (height arr);
-
-      updateRow = arr: y: f:
-        genList
-          (i:
-            if i == y then
-              genList (x: f x (get arr x y)) (width arr)
+      swapRow =
+        arr: y1: y2:
+        genList (
+          y:
+          elemAt arr (
+            if y == y1 then
+              y2
+            else if y == y2 then
+              y1
             else
-              elemAt arr i
+              y
           )
-          (height arr);
-    };
+        ) (height arr);
 
+      updateRow =
+        arr: y: f:
+        genList (i: if i == y then genList (x: f x (get arr x y)) (width arr) else elemAt arr i) (
+          height arr
+        );
+    };
 
     traceMsg = msg: x: builtins.trace (seq msg) x;
     traceVal = x: builtins.trace (seq x) x;
@@ -248,6 +350,7 @@ let
 
   };
 in
-lib // {
+lib
+// {
   heap = import ./heap.nix { inherit lib; };
 }
